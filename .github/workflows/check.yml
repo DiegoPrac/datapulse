@@ -1,7 +1,7 @@
 name: Verify
 on: [push, pull_request, workflow_dispatch]
 permissions:
-  contents: write
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -51,9 +51,30 @@ jobs:
             docs/BENCHMARK_RESULTS.md
             test-results
           if-no-files-found: ignore
-      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APP_ENV: local
+      APP_ORIGIN: http://localhost:8000
+      SEED_DEMO: "yes"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build and exercise Compose on an isolated database
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add screenshots/*.jpg docs/BENCHMARK_RESULTS.md requirements.lock 
-          git diff --staged --quiet || (git commit -m "docs: capture verified application output from Linux CI" && git push)
+          export DB_PASSWORD=$(openssl rand -hex 24)
+          export DEMO_PASSWORD=$(openssl rand -hex 20)
+          docker compose up -d --build
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 3 "$APP_ORIGIN/" -o /dev/null
+          auth=$(jq -nc --arg pw "$DEMO_PASSWORD" '{email:"admin@example.test",password:$pw}')
+          jar=$(mktemp)
+          curl -fsS -c "$jar" -H 'Content-Type: application/json' -H 'X-Pulse: 1' -d "$auth" "$APP_ORIGIN/api/auth/login" -o /dev/null
+          curl -fsS -b "$jar" "$APP_ORIGIN/api/admin" -o /dev/null
+          curl -fsS -b "$jar" -H 'X-Pulse: 1' -d '' "$APP_ORIGIN/api/sample" -o /dev/null
+          for i in {1..30}; do
+            if curl -fsS -b "$jar" "$APP_ORIGIN/api/datasets" | jq -e '.items[0].state == "done"'; then exit 0; fi
+            sleep 2
+          done
+          exit 1
