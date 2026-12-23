@@ -31,17 +31,31 @@ def process(job: int, dataset: int):
             invalid += int(reason not in ("", "duplicate"))
             duplicates += int(reason == "duplicate")
             missing += blanks
-            values.append(dict(job=job, seq=count, tx=item["transaction_id"], category=item["category"],
-                               day=None if reason else item["transaction_date"], amount=None if reason else item["total_amount"],
-                               record=json.dumps(item), reason=reason))
+            values.append(
+                dict(
+                    job=job,
+                    seq=count,
+                    tx=item["transaction_id"],
+                    category=item["category"],
+                    day=None if reason else item["transaction_date"],
+                    amount=None if reason else item["total_amount"],
+                    record=json.dumps(item),
+                    reason=reason,
+                )
+            )
         with engine.begin() as c:
             c.execute(INSERT, values)
-            result = c.execute(text("""UPDATE jobs SET processed=:n,invalid=:bad,duplicates=:dupes,missing=:missing,
+            result = c.execute(
+                text("""UPDATE jobs SET processed=:n,invalid=:bad,duplicates=:dupes,missing=:missing,
                 heartbeat=now() WHERE id=:id AND state='running' RETURNING id"""),
-                dict(n=count,bad=invalid,dupes=duplicates,missing=missing,id=job))
+                dict(n=count, bad=invalid, dupes=duplicates, missing=missing, id=job),
+            )
             if result.scalar() is None:
                 raise RuntimeError("Job expired")
-    run("UPDATE jobs SET state='done',finished=now(),log='Validation and deduplication complete' WHERE id=:id AND state='running'", id=job)
+    run(
+        "UPDATE jobs SET state='done',finished=now(),log='Validation and deduplication complete' WHERE id=:id AND state='running'",
+        id=job,
+    )
 
 
 def once():
@@ -54,8 +68,11 @@ def once():
     try:
         process(job["id"], job["dataset"])
     except Exception as exc:
-        run("UPDATE jobs SET state='failed',finished=now(),log=:error WHERE id=:id",
-            error=type(exc).__name__ + ": check schema and encoding before retrying.", id=job["id"])
+        run(
+            "UPDATE jobs SET state='failed',finished=now(),log=:error WHERE id=:id",
+            error=type(exc).__name__ + ": check schema and encoding before retrying.",
+            id=job["id"],
+        )
     return True
 
 
