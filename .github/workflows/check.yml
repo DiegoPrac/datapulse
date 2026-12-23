@@ -78,3 +78,24 @@ jobs:
             sleep 2
           done
           exit 1
+  format:
+    if: github.event_name == 'push' && github.sha == github.event.after && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npx --no-install biome format --write --indent-style=space --indent-width=2 --line-width=100 src tests/browser.spec.ts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install $(grep '^ruff==' requirements.lock) && ruff format server tests migrations
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u src tests server migrations
+          git diff --staged --quiet || (git commit -m 'style: format application sources and tests' && git push)
