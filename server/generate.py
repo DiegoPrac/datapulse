@@ -12,7 +12,7 @@ def generate(n=100000, seed=2408):
     file = io.StringIO(newline="")
     writer = csv.writer(file)
     writer.writerow(FIELDS)
-    prev = []
+    prev: list = []
     for i in range(1, n+1):
         if i % 37 == 0:
             writer.writerow(prev)

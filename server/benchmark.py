@@ -56,7 +56,8 @@ def run():
                     seen.add(item["transaction_id"])
             return len(seen)
         assert timed("Valid ID deduplication",dedupe)==job["accepted"]
-        del parsed,clean
+        parsed.clear()
+        clean.clear()
     api=path+"/rows?status=clean"
     assert c.get(api).is_success
     for _ in range(5):

@@ -14,6 +14,7 @@ LIMIT = 150000
 
 def decode(data: bytes, fmt: str) -> Iterator[dict]:
     source = io.StringIO(data.decode("utf-8-sig"), newline="")
+    rows: Iterator[dict]
     if fmt == "csv":
         reader = csv.DictReader(source, strict=True)
         if not reader.fieldnames or len(reader.fieldnames) != len(FIELDS) or set(reader.fieldnames) != set(FIELDS):

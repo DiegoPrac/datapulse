@@ -15,7 +15,7 @@ UPDATE jobs SET state='running', started=now(), heartbeat=now(), log='Validating
 FROM candidate WHERE jobs.id=candidate.id RETURNING jobs.id, jobs.dataset
 """
 INSERT = text("""INSERT INTO entries(job,seq,tx,category,day,amount,row_data,reason)
- VALUES(:job,:seq,:tx,:category,:day,:amount,CAST(:record AS jsonb),:reason)""")
+ VALUES(:job,:seq,:tx,:category,CAST(:day AS date),CAST(:amount AS numeric),CAST(:record AS jsonb),:reason)""")
 
 
 def process(job: int, dataset: int):
