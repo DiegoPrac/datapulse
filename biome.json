@@ -1,0 +1,1 @@
+{"linter":{"rules":{"recommended":false,"suspicious":{"noDoubleEquals":"error","noDuplicateObjectKeys":"error","noExplicitAny":"error"},"correctness":{"noUnreachable":"error"}}}}

@@ -1,0 +1,9 @@
+.git
+.env*
+node_modules
+.next
+dist
+.venv
+__pycache__
+test-results
+*.csv
