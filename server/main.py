@@ -34,7 +34,7 @@ async def guards(req: Request, call_next):
     if req.method not in ("GET", "HEAD"):
         if req.headers.get("origin", origin) != origin or req.headers.get("x-pulse") != "1":
             return Response('{"detail":"Request rejected"}', 403, media_type="application/json")
-        size = req.headers.get("content-length", "")
+        size = req.headers.get("content-length", "0" if req.method=="DELETE" else "")
         if not size.isdecimal() or int(size) > MAX + 4096:
             return Response('{"detail":"Upload exceeds limit"}', 413, media_type="application/json")
     response = await call_next(req)

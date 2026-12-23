@@ -36,7 +36,12 @@ jobs:
       - run: alembic upgrade head && python -m server.seed
       - run: ruff check server tests && mypy server
       - run: pytest -q
+      - run: npm run lint && npm run build
       - run: BENCHMARK_DISPOSABLE=yes python -m server.benchmark
+      - run: npx playwright install chromium
+      - run: |
+          python -m server.worker &
+          npm run e2e
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -50,5 +55,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/BENCHMARK_RESULTS.md requirements.lock 
+          git add screenshots/*.jpg docs/BENCHMARK_RESULTS.md requirements.lock 
           git diff --staged --quiet || (git commit -m "docs: capture verified application output from Linux CI" && git push)
