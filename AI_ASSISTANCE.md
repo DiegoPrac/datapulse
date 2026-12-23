@@ -1,0 +1,3 @@
+# AI assistance
+
+Diego Valentino Augusta specified the project goals, constraints and target roles. An AI coding assistant generated substantial portions of the implementation, UI, migrations, tests and documentation, ran checks and corrected observed failures. The project is independent portfolio work. It does not represent paid employment or a client deployment. The checked-in screenshots are browser captures. Benchmark inputs are reproducible synthetic transactions. Reported measurements refer to a specific CI environment. The author should describe only the portions personally reviewed, changed or reproduced.
